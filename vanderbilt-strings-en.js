@@ -46,8 +46,9 @@
     reviewSubmit: "Submit",
     reviewError: "Something went wrong. Please go back and check your answers.",
     // one optional comment box at the end of each form (owner, 2026-10-24)
-    commentLabel: "Comments (optional)",
-    commentHint: "Anything else you'd like the doctor to know. Do not include names or other identifying details. Comments travel in the link and QR code, not in the typed code.",
+    // The names warning moved into the label, where it is seen first, and a PHI warning in the hint (owner, 2026-12-01)
+    commentLabel: "Comments (optional). Please do not include names.",
+    commentHint: "Do not enter protected health information into this box, such as date of birth, name, etc. Enter information that you would like your physician to know about.",
     commentCount: "{n} of {max}",
 
     doneTitle: "Thank you",

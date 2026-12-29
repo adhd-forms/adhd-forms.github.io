@@ -13,7 +13,7 @@
 <meta name="darkreader-lock">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="shared.js?v=6"></script>
+<script src="shared.js?v=7"></script>
 <style>
   :root { --page: #F4F4F5; --panel: #FFFFFF; --heading: #18181B; --body: #52525B; --border: #E4E4E7; --band: #232323; --band-text: #FFFFFF; --band-muted: #A1A1AA;
     --radius: 4px; --serif: Georgia, "Times New Roman", serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -160,6 +160,13 @@
 
   <h3>Checks on links and codes</h3>
   <p>Links and QR codes carry a CRC-16 and the full visit code. Typed backup codes end in two check characters that catch any single wrong character, two swapped neighbors or any two wrong characters, and a random mistyped code gets through about 1 time in 1,000. These checks catch damage and typing errors, and they don't prove who wrote a result.</p>
+
+  <h3>Checks on input</h3>
+  <ul>
+    <li><strong>Codes, links and QR codes:</strong> every value must fit its fixed list or range, and anything too long is refused before it is read.</li>
+    <li><strong>Comments:</strong> limited to 200 characters. Control characters and hidden characters that can break or reorder a line are removed or refused. Comments are shown as text, never as HTML, and the note for Epic keeps them on one line inside quotation marks they can't close.</li>
+    <li><strong>Saved drafts and packets:</strong> checked again when they are loaded, and ignored if any value isn't valid.</li>
+  </ul>
 
   <h3>Browser controls</h3>
   <ul>

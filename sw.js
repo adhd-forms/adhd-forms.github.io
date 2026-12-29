@@ -11,7 +11,7 @@ const PRECACHE = [
   "/shared.js?v=7", "/fonts/atkinson-hyperlegible-next-latin.woff2",
   "/vanderbilt-forms.js?v=3", "/vanderbilt-score.js?v=2", "/vanderbilt-codes.js?v=5",
   "/vanderbilt-strings-en.js?v=11", "/vanderbilt-guide.js?v=1", "/vanderbilt-page.js?v=14", "/vanderbilt-note-template.js?v=3",
-  "/vanderbilt-report.js?v=5", "/vanderbilt-clinic.js?v=18", "/vanderbilt-scan.js?v=2",
+  "/vanderbilt-report.js?v=5", "/vanderbilt-clinic.js?v=19", "/vanderbilt-scan.js?v=2",
   "/scared.html", "/scared-forms.js?v=2", "/scared-score.js?v=1", "/scared-codes.js?v=2", "/scared-page.js?v=3",
   "/scared-note-template.js?v=2", "/scared-report.js?v=2", "/scared-clinic.js?v=3",
   "/oscbs.html", "/oscbs-forms.js?v=1", "/oscbs-score.js?v=1", "/oscbs-codes.js?v=2", "/oscbs-page.js?v=1",

@@ -1,6 +1,6 @@
 /* Pediatric Tools: the Vanderbilt clinic page (vanderbilt-clinic.html), behind the clinician PIN.
    Add results by link or typed code (merged by visit code), see the report, copy a plain note for
-   Epic. Nothing is stored: the packet lives in this tab and in the address after "#".
+   Epic. Nothing is stored: the packet lives in this tab only, so a reload clears it.
    The report and note wording come from vanderbilt-report.js and vanderbilt-note-template.js.
    Chart note: .claude/chart/2026-10-22-vanderbilt-clinic-page.md (notes repo). */
 (function () {
@@ -54,8 +54,11 @@
     $("timer-start").focus();
   });
 
-  function setAddress() {
-    history.replaceState(null, "", packet ? "#" + C.toLink(C.encodePacket(packet)).split("#")[1] : location.pathname);
+  // Results never go into the address (owner, 2026-12-29): scanned, pasted and typed results then leave nothing
+  // in the browser's history. A link that is opened is taken out of the address once read, but the browser
+  // may still list it in its history.
+  function clearAddress() {
+    history.replaceState(null, "", location.pathname);
   }
 
   // Adds a decoded result or packet. The first one starts the packet.
@@ -65,11 +68,11 @@
       const v = d.value;
       packet = d.type === "packet" ? JSON.parse(JSON.stringify(v)) : C.merge({ visit: v.visit, kind: v.kind, sent: [], raters: {} }, v).packet;
       if (d.type === "result") packet.sent = []; // a single result: nobody else is known to be expected
-      setAddress(); render();
+      clearAddress(); render();
       return d.type === "packet" ? "Packet opened: " + Object.keys(packet.raters).length + " result(s)." : C.raterLabel(v) + " results added.";
     }
     const m = C.merge(packet, d.value);
-    if (m.ok) { packet = m.packet; setAddress(); render(); }
+    if (m.ok) { packet = m.packet; clearAddress(); render(); }
     return m.message;
   }
 
@@ -240,7 +243,7 @@
   $("clear").addEventListener("click", () => {
     stopScan();
     if ((packet || openFamily()) && !confirm("Clear these results from this page?")) return;
-    packet = null; FAMILIES.forEach(f => f.clinic.clear()); setAddress(); $("visit-in").value = ""; render();
+    packet = null; FAMILIES.forEach(f => f.clinic.clear()); clearAddress(); $("visit-in").value = ""; render();
     $("add-msg").textContent = "Cleared.";
     $("add-label").firstChild.textContent = "Add a result";
   });
@@ -325,10 +328,10 @@
 
   function fromHash() {
     // SCARED and OS-CBS first, before anything is reset: a refused link leaves open results and their address as
-    // they were. Their links are read once; the address then keeps nothing (they have no packet).
+    // they were. Their links are read once; the address then keeps nothing.
     if (location.hash.length > 1 && (familyOf(location.hash) || openFamily())) {
       $("add-msg").textContent = takeFamily(location.hash, "");
-      setAddress();
+      clearAddress();
       return;
     }
     packet = null;

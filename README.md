@@ -2,19 +2,40 @@
 
 https://adhd-forms.github.io/
 
-This is a project that integrates the NICHQ Vanderbilt ADHD rating forms for parents and teachers into a digital format and allows the forms to be filled in on a phone, and a clinic view (behind a clinician PIN) that merges and calculates each rater's results for a visit and allows for the results to be copied easily into an EMR chart.
-- `index.html`: is the form page for parents and teachers.
-- `clinic.html`: is the clinic view (hidden behind a PIN).
-- This process does not require a server, accounts, or analytics. The answers travel only inside links after `#` (never sent to a server). Any QR code or typed codes will stay in the browser's local storage on the parent's phone (cleared after 29 days or by pressing a button on the page). The rating forms themselves send nothing.
-- `vanderbilt-guide.js`: the "How it works" guide for parents on `index.html`. It opens once by itself, then from its button. It saves only a "seen" flag on the device.
+Digital versions of three rating forms used in pediatric clinics: the NICHQ Vanderbilt ADHD forms, SCARED (anxiety) and OS-CBS (challenging behavior). Parents, children and teachers fill them out in a browser. The clinic page scores them and writes a note to copy into the chart.
+
+The site is static HTML, CSS and JavaScript on GitHub Pages. It has no build step, application server, database, user accounts or analytics.
+
+## For reviewers
+
+| Question | Where to look |
+|---|---|
+| Purpose, data flow and storage, browser controls, known limits (written for the Vanderbilt forms) | [`qi.html`](https://adhd-forms.github.io/qi.html) |
+| How to report a security problem | [`SECURITY.md`](SECURITY.md) |
+| Third-party code, fonts and form credits | [`credits.html`](https://adhd-forms.github.io/credits.html) and `vendor/` |
+| Automatic code scanning | `.github/workflows/codeql.yml` |
+
+SCARED and OS-CBS use the same design as the Vanderbilt forms:
+
+- **Where answers go:** answers stay in the browser's `localStorage` until the person sends or shows the result. Results travel in a link after `#`, a QR code or a typed code. Browsers don't send the part after `#` to the web server.
+- **How long they stay:** saved answers are cleared the next time that form's page opens 29 days or more after the last change, or when the person presses "Clear from this device".
+- **What identifies a child:** the forms don't ask for a name or date of birth. Each result carries a random visit code, or a short tag made from it, and the clinic writes that code in the chart. OS-CBS results also carry the completion date. Vanderbilt forms have an optional comment box, which could hold anything a person types.
+- **What isn't protected:** links and codes are encoded, not encrypted. The clinic PIN is a convenience gate, not security, and nothing proves who filled out a form.
+
+## Pages
+
+- `index.html`: the Vanderbilt form page for parents and teachers. `vanderbilt-guide.js` is its "How it works" guide, which opens once by itself, then from its button, and saves only a "seen" flag on the device.
+- `scared.html` and `oscbs.html`: the SCARED and OS-CBS form pages.
+- `clinic.html`: the clinic page, behind the PIN. It prints handouts, takes in results and shows scores.
 - `qi.html`: the QI project's first-cycle plan and a technical description of the site.
+- `sw.js`: the service worker that keeps an offline copy of the site's own files.
 
 ## Backup codes
 
 The completed form will show a typed **backup code**, for when a link or QR code can't be used (for example on a clinic computer without a camera).
 
 - Letters and numbers only (Crockford base 32: no I, L, O or U; capitals or small letters both work), in blocks of 4 with dashes.
-- Length: parent first-visit form 29 characters, teacher first-visit form is 24 characters, and a follow-up form is 22 characters. If no comment is written.
+- Length: 29 characters for a parent first-visit form, 24 for a teacher first-visit form and 22 for a follow-up form. The code never includes the comment.
 - The code doesn't contain the visit code, only a short tag made from it. On the clinic page, enter the **visit code** first (from the chart or the handout), then the backup codes. If it is a code from another visit, it will be flagged.
 - The last two characters are checks: if there is a wrong character, two swapped neighbor characters, or any two wrong characters, it will be caught. Also, a random mistyped code should get through only about 1 time in 1,000. URL links and QR codes carry a stronger check and the full visit code.
 - Every question must be answered before a form can be finished. 

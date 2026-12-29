@@ -597,7 +597,8 @@
   }
   // Page-load intro (index.html, CSS-run): a tap or any key skips it; removed once it has faded.
   const intro = $("intro"), introRuns = intro && getComputedStyle(intro).display !== "none";
-  if (intro) {
+  if (intro && !introRuns) intro.remove(); // reduced motion: no intro, so no key or tap may wait to end it
+  if (introRuns) {
     const endIntro = () => { intro.remove(); removeEventListener("keydown", endIntro); setTimeout(firstGuide, 0); };
     intro.addEventListener("animationend", e => { if (e.target === intro) endIntro(); });
     intro.addEventListener("click", endIntro);

@@ -180,7 +180,7 @@
 
   /* How it works: five slides (vanderbilt-guide.js). All slides share one grid cell, so the buttons stay in place. */
   #guide { width: min(100% - 24px, 440px); max-width: none; max-height: calc(100% - 24px); padding: 12px 16px 16px; border: 1px solid var(--edge); border-radius: var(--radius);
-    background: var(--panel); color: var(--heading); touch-action: pan-y; }
+    background: var(--panel); color: var(--heading); touch-action: pan-y pinch-zoom; }
   #guide[open] { display: flex; flex-direction: column; }
   #guide:not([open]) { display: none; }
   #guide::backdrop { background: rgba(0, 0, 0, .6); }

@@ -123,7 +123,7 @@
     guideOr: "or",
     guideText1: "Scan the QR code on the handout with your phone.",
     guideText2: "Fill out the parent form on your phone. Tap Submit when you are done.",
-    guideText3: "Give the teacher the code on the handout or send them a link. Either way, they fill out the teacher form.",
+    guideText3: "Give the teacher the teacher code on your handout, if it has one, or send a link. They fill out the teacher form.",
     guideText4: "The teacher sends back a link or a QR code. Use this phone to open the link or scan the code.",
     guideText5: "Show the doctor your QR code at the visit, or send the link in MyChart. You only need to do one.",
     guideAlt1: "A parent points a phone camera at a QR code on a printed page.",

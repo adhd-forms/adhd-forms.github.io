@@ -118,6 +118,7 @@
     now = Math.min(SLIDES.length - 1, Math.max(0, i));
     [...slides.children].forEach((s, n) => { s.classList.toggle("on", n === now); });
     $("guide-count").textContent = t("guideCount", { n: now + 1, total: SLIDES.length });
+    if (now === 0 && document.activeElement === $("guide-back")) $("guide-next").focus(); // a disabled button would drop the focus
     $("guide-back").disabled = now === 0;
     $("guide-next").textContent = t(now === SLIDES.length - 1 ? "guideStart" : "guideNext");
     slides.scrollTop = 0;
@@ -148,7 +149,8 @@
   let from = null;
   box.addEventListener("touchstart", e => {
     const p = e.touches[0];
-    from = e.touches.length === 1 && p.clientX > 24 && p.clientX < innerWidth - 24 ? { x: p.clientX, y: p.clientY } : null;
+    const zoomed = window.visualViewport && visualViewport.scale > 1.01; // then a drag moves around the picture
+    from = !zoomed && e.touches.length === 1 && p.clientX > 24 && p.clientX < innerWidth - 24 ? { x: p.clientX, y: p.clientY } : null;
   }, { passive: true });
   box.addEventListener("touchcancel", () => { from = null; });
   box.addEventListener("touchend", e => {

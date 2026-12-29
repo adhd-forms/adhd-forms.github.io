@@ -116,6 +116,21 @@
     clearConfirm: "Remove every saved form, answer and packet from this phone?",
     cleared: "Cleared from this device.",
 
+    // the "How it works" guide for parents (vanderbilt-guide.js)
+    guideButton: "How it works",
+    guideClose: "Close", guideBack: "Back", guideNext: "Next", guideStart: "Start",
+    guideCount: "{n} of {total}",
+    guideText1: "Scan the QR code on the handout with your phone.",
+    guideText2: "Fill out the parent form on your phone. Tap Submit when you are done.",
+    guideText3: "Give the teacher the code on the handout, or send them a link. They fill out the teacher form.",
+    guideText4: "The teacher sends the results link back to you. Open it on this phone to add it to your forms.",
+    guideText5: "Bring your phone to the visit. Show the doctor the QR code with your forms.",
+    guideAlt1: "A parent points a phone camera at a QR code on a printed page.",
+    guideAlt2: "A parent taps answers on a form that fills a phone screen.",
+    guideAlt3: "A parent gives a teacher a printed QR code or a link in a message. The teacher fills out a form on a phone.",
+    guideAlt4: "A teacher sends a link to a parent. The parent's phone shows the parent form and the teacher form, both checked.",
+    guideAlt5: "In a clinic, a parent holds up a phone with a QR code for the doctor to see.",
+
     footerQuestions: "Questions: NICHQ Vanderbilt Assessment Scales."
   };
 })();

@@ -98,9 +98,12 @@
     if (id !== "s-packet" && window.PedsVanderbiltParentScan) window.PedsVanderbiltParentScan.stop();
     ["s-start", "s-setup", "s-question", "s-review", "s-done", "s-packet"].forEach(s => { $(s).hidden = s !== id; });
     $("home-btn").hidden = !(id === "s-question" || id === "s-review" || ((id === "s-setup" || id === "s-done") && homePacket()));
+    // The guide is for the parent who holds the packet: not for teachers, or a second parent on their own phone.
+    $("guide-btn").hidden = !guideFits();
     $("share-panel").hidden = true;
     $("result-box").hidden = true;
   }
+  function guideFits() { return !st || st.slot === "P1" || !!homePacket(); }
   // Home (owner, 2026-11-01; replaces the setup screen's "Back to your child's forms"): the packet when this
   // phone holds one for the visit, otherwise the form's first screen. Hidden where it would lead to the same screen.
   function homePacket() { return st && st.slot[0] === "P" && getPacket(st.visit) ? st.visit : null; }
@@ -593,16 +596,26 @@
     showFooter(); render();
   }
   // Page-load intro (index.html, CSS-run): a tap or any key skips it; removed once it has faded.
-  const intro = $("intro");
+  const intro = $("intro"), introRuns = intro && getComputedStyle(intro).display !== "none";
   if (intro) {
-    const endIntro = () => { intro.remove(); removeEventListener("keydown", endIntro); };
+    const endIntro = () => { intro.remove(); removeEventListener("keydown", endIntro); setTimeout(firstGuide, 0); };
     intro.addEventListener("animationend", e => { if (e.target === intro) endIntro(); });
     intro.addEventListener("click", endIntro);
     addEventListener("keydown", endIntro);
   }
 
+  // The guide opens by itself once, after the intro: on a parent's form or the plain start screen. Not on results
+  // links, a packet, a link that didn't work, or a clinician's device.
+  const plainStart = location.hash.length < 2;
+  function firstGuide() {
+    let clinician = false;
+    try { clinician = localStorage.getItem("peds-tools-clinician") === "1"; } catch (e) { /* storage off */ }
+    if (!clinician && (st ? guideFits() : plainStart)) window.PedsVanderbiltGuide.openFirstTime();
+  }
+
   addEventListener("hashchange", fromHash);
   loadAll(); loadStore(PSTORE); // run the 29-day clear on drafts and packets
   fromHash();
+  if (!introRuns) firstGuide();
   if (window.PedsShared) window.PedsShared.init();
 })();

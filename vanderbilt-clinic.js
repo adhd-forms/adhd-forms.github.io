@@ -264,13 +264,13 @@
   }
   const HANDOUT_STEPS = [
     "Scan the code with your phone camera and answer the questions.",
-    "On your phone, tap Send to teacher for each teacher.",
+    "On your phone, tap Send next to each teacher.",
     "When the forms are done, tap Send to your doctor and paste it into a MyChart message, or bring your phone to the visit."
   ];
   // With teacher strips (owner, 2026-10-23): step 2 becomes "give each teacher a strip".
   const HANDOUT_STEPS_PAPER = [
     HANDOUT_STEPS[0],
-    "Give each teacher one of the strips below (or tap Send to teacher on your phone).",
+    "Give each teacher one of the strips below (or tap Send next to the teacher on your phone).",
     HANDOUT_STEPS[2]
   ];
   const STRIP_TEXT = "Scan with your phone camera and answer the questions about this student (about 10 minutes). Do not include names or other identifying details. When you finish, tap Send results to parent, or print the result page and give it to the parent.";

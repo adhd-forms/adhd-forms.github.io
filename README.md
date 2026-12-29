@@ -6,6 +6,7 @@ This is a project that integrates the NICHQ Vanderbilt ADHD rating forms for par
 - `index.html`: is the form page for parents and teachers.
 - `clinic.html`: is the clinic view (hidden behind a PIN).
 - This process does not require a server, accounts, or analytics. The answers travel only inside links after `#` (never sent to a server). Any QR code or typed codes will stay in the browser's local storage on the parent's phone (cleared after 29 days or by pressing a button on the page). The rating forms themselves send nothing.
+- `vanderbilt-guide.js`: the "How it works" guide for parents on `index.html`. It opens once by itself, then from its button. It saves only a "seen" flag on the device.
 - `qi.html`: the QI project's first-cycle plan and a technical description of the site.
 
 ## Backup codes

@@ -13,7 +13,7 @@
 <meta name="darkreader-lock">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="shared.js?v=7"></script>
+<script src="shared.js?v=8"></script>
 <style>
   :root { --page: #F4F4F5; --panel: #FFFFFF; --heading: #18181B; --body: #52525B; --border: #E4E4E7; --band: #232323; --band-text: #FFFFFF; --band-muted: #A1A1AA;
     --radius: 4px; --serif: Georgia, "Times New Roman", serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -173,6 +173,7 @@
     <li><strong>Content Security Policy:</strong> scripts load from this site only, with no inline scripts. The form and clinic pages can connect only to this site. Inline styles are allowed.</li>
     <li><strong>Other tags:</strong> <code>no-referrer</code> on every page, and <code>noindex</code> on the form and clinic pages.</li>
     <li><strong>Delivery:</strong> GitHub Pages doesn't allow custom response headers, so these are <code>&lt;meta&gt;</code> tags, and directives that only work as headers, such as <code>frame-ancestors</code>, aren't in place.</li>
+    <li><strong>Frames:</strong> in place of <code>frame-ancestors</code>, a script hides the page when another site shows it in a frame. It is weaker than the header, because it does nothing where scripts are turned off, but the forms and the clinic page don't work without scripts either.</li>
     <li><strong>Third-party code:</strong> the QR libraries are saved in this site and listed on <a href="credits.html">Credits</a>.</li>
     <li><strong>Offline use:</strong> a service worker tries the network first and falls back to a saved copy of the site's own files. It removes the part of an address after <code>#</code> before fetching or saving.</li>
   </ul>

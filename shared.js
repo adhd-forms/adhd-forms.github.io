@@ -7,6 +7,15 @@
 (function () {
   "use strict";
 
+  // Hides the page when another site shows it in a frame (owner, 2026-12-29), so it can't be put under
+  // someone else's page to steal taps. GitHub Pages can't send the frame-ancestors header, which would be
+  // stronger. Runs first, in <head>, before anything draws. Reading another site's address throws.
+  let framed = false;
+  if (window.top !== window.self) {
+    try { framed = window.top.location.origin !== window.location.origin; } catch (e) { framed = true; }
+  }
+  if (framed) document.documentElement.style.setProperty("display", "none", "important");
+
   // Follows the phone's light/dark setting (owner, 2026-10-24); a saved choice from the switch wins.
   // Runs right away in <head>, before the page draws, so it doesn't flash.
   let t = null;

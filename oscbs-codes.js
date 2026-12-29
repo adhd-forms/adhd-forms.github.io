@@ -48,6 +48,7 @@
 
   function fail(msg) { throw new Error(msg); }
   const DAMAGED = "This code has a typo or is damaged. Check it and try again.";
+  const MAX_CHARS = 100; // longest payload read; a real one is under 30. A huge link could freeze the page.
 
   // ---------- visit codes (same alphabet and rules as Vanderbilt and SCARED) ----------
   const VISIT_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; // 30 symbols: no 0 O 1 I L (and no U)
@@ -203,6 +204,7 @@
     return toLink("result", w);
   }
   function decodeLink(frag) {
+    if (frag.length > MAX_CHARS) fail(DAMAGED);
     const letter = frag[0];
     const vals = [...frag.slice(1)].map(function (c) {
       const i = B64.indexOf(c);
@@ -260,7 +262,9 @@
   // Order, as in vanderbilt-codes.js and scared-codes.js: length, check characters, version, answers and
   // leftovers, then the visit code and its tag. So a garbled code gets the typo message first.
   function decodeTyped(text, visit) {
-    const vals = [...text.toUpperCase().replace(/[\s-]/g, "")].map(function (c) {
+    const typed = text.toUpperCase().replace(/[\s-]/g, "");
+    if (typed.length > MAX_CHARS) fail(DAMAGED);
+    const vals = [...typed].map(function (c) {
       const ch = c === "O" ? "0" : (c === "I" || c === "L") ? "1" : c;
       const i = B32.indexOf(ch);
       if (i < 0) fail("Unknown character \"" + c + "\". Codes use only numbers and letters (no U).");

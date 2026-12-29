@@ -51,6 +51,9 @@
   }
   function fail(msg) { throw new Error(msg); }
   const DAMAGED = "This code has a typo or is damaged. Check it and try again.";
+  // Longest payload read, in characters. The largest real packet (four raters, each with a full 200-character
+  // comment) is about 3,300. Reading time grows with the square of the length, so a huge link could freeze the page.
+  const MAX_CHARS = 4000;
 
   // ---------- visit codes ----------
   const VISIT_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; // 30 symbols: no 0 O 1 I L (and no U)
@@ -143,8 +146,12 @@
   // clinic's lines. Stored as its UTF-8 length (radix 601: 200 units × at most 3 bytes), then each byte.
   const COMMENT_MAX = 200;
   const COMMENT_FORBIDDEN = /[\u0000-\u001F\u007F-\u009F‪-‮⁦-⁩]/;
+  // Hidden characters that can break a line or reorder text, but that older pages let through. They are
+  // removed when writing and when reading, never refused, so older links and saved results still open.
+  // Joiners (U+200C, U+200D) stay: some languages and emoji need them.
+  function stripHidden(s) { return s.replace(/[\u2028\u2029]+/g, " ").replace(/[\u061C\u200B\u200E\u200F\u2060\uFEFF]/g, ""); }
   function putComment(w, comment) {
-    const s = comment === undefined || comment === null ? "" : comment;
+    const s = comment === undefined || comment === null ? "" : typeof comment === "string" ? stripHidden(comment) : comment;
     if (typeof s !== "string" || s.length > COMMENT_MAX || COMMENT_FORBIDDEN.test(s)) fail("Can't encode comment");
     const bytes = new TextEncoder().encode(s);
     w.put(bytes.length, COMMENT_MAX * 3 + 1, "comment length");
@@ -156,7 +163,7 @@
     let s;
     try { s = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { fail(DAMAGED); }
     if (s.length > COMMENT_MAX || COMMENT_FORBIDDEN.test(s)) fail(DAMAGED);
-    return s;
+    return stripHidden(s);
   }
 
   // Rater fields and answers (no visit code, kind or slot: those come from the wrapper).
@@ -351,6 +358,7 @@
     let bytes, letter = null;
     if (s.indexOf("#") >= 0) {
       const frag = s.slice(s.indexOf("#") + 1);
+      if (frag.length > MAX_CHARS) fail(DAMAGED);
       letter = frag[0];
       const vals = [...frag.slice(1)].map(function (c) {
         const i = B64.indexOf(c);
@@ -359,7 +367,9 @@
       });
       bytes = textToBits(vals, 6);
     } else {
-      const vals = [...s.toUpperCase().replace(/[\s-]/g, "")].map(function (c) {
+      const typed = s.toUpperCase().replace(/[\s-]/g, "");
+      if (typed.length > MAX_CHARS) fail(DAMAGED);
+      const vals = [...typed].map(function (c) {
         const ch = c === "O" ? "0" : (c === "I" || c === "L") ? "1" : c;
         const i = B32.indexOf(ch);
         if (i < 0) fail("Unknown character \"" + c + "\". Codes use only numbers and letters (no U).");

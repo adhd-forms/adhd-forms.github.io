@@ -39,9 +39,9 @@
   const loadAll = () => loadStore(STORE);
   function getPacket(visit) {
     const p = loadStore(PSTORE)[visit];
-    if (!p) return null;
-    delete p.savedAt;
-    return p;
+    if (!p || p.visit !== visit) return null;
+    // Saved data is checked like a link: packed and read again, so only valid values come back.
+    try { return C.decode(C.toLink(C.encodePacket(p))).value; } catch (e) { return null; }
   }
   function putPacket(p) {
     try {
@@ -72,11 +72,23 @@
   function answerOf(s) { return s.item ? st.answers[s.item.n] : st.sideEffects[s.se]; }
   function setAnswer(s, v) { if (s.item) st.answers[s.item.n] = v; else st.sideEffects[s.se] = v; }
 
+  // A saved draft is used only if every part of it could have been written by this page.
+  function usable(d, visit, kind, slot) {
+    if (!d || d.visit !== visit || d.kind !== kind || d.slot !== slot) return false;
+    const n = Object.keys(d.answers || {}).length, items = F.FORMS[C.formId(slot, kind)].items;
+    if (n !== items.length || items.some(it => d.answers[it.n] === undefined)) return false;
+    if (kind === "followup" && (!Array.isArray(d.sideEffects) || d.sideEffects.length !== F.SIDE_EFFECTS.length || d.sideEffects.includes(undefined))) return false;
+    const total = n + (kind === "followup" ? F.SIDE_EFFECTS.length : 0);
+    if (!(d.step === "setup" || d.step === "review" || (Number.isInteger(d.step) && d.step >= 0 && d.step < total))) return false;
+    if (d.comment !== undefined && typeof d.comment !== "string") return false;
+    try { C.encodeResult(resultObject(d)); return true; } catch (e) { return false; } // refuses any other bad value
+  }
+
   function begin(visit, kind, slot, paper) {
     $("top-msg").textContent = "";
     returnToReview = false; // a flag left from another form must not carry over
     const saved = loadAll()[visit + ":" + slot];
-    if (saved && saved.kind === kind) st = saved;
+    if (usable(saved, visit, kind, slot)) st = saved;
     else {
       st = { visit: visit, kind: kind, slot: slot, step: "setup", answers: {}, medication: null, teacherRole: null, timeKnown: null, submitted: false,
         sideEffects: kind === "followup" ? Array(F.SIDE_EFFECTS.length).fill(null) : null };
@@ -278,7 +290,7 @@
   // counted as String.length like the codes do. Line breaks and tabs become a space; other control and
   // bidi characters (the set the codes refuse) are removed. Nothing is rewritten while an IME composes.
   const COMMENT_MAX = 200;
-  function cleanComment(s) { return s.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001F\u007F-\u009F‪-‮⁦-⁩]/g, ""); }
+  function cleanComment(s) { return s.replace(/[\r\n\t\u2028\u2029]+/g, " ").replace(/[\u061C\u200B\u200E\u200F\u2060\uFEFF\u0000-\u001F\u007F-\u009F‪-‮⁦-⁩]/g, ""); }
   // Cut to 200 without leaving half an emoji at the end.
   function cutComment(s) { return cleanComment(s).slice(0, COMMENT_MAX).replace(/[\uD800-\uDBFF]$/, ""); }
   function countComment() { $("comment-count").textContent = t("commentCount", { n: $("comment").value.length, max: COMMENT_MAX }); }
@@ -311,10 +323,11 @@
     }
     render();
   });
-  function resultObject() {
-    return { visit: st.visit, kind: st.kind, slot: st.slot, teacherRole: st.teacherRole, timeKnown: st.timeKnown,
-      medication: st.medication, answers: st.answers, sideEffects: st.sideEffects,
-      comment: cutComment(st.comment || "").trim() };
+  function resultObject(d) {
+    d = d || st;
+    return { visit: d.visit, kind: d.kind, slot: d.slot, teacherRole: d.teacherRole, timeKnown: d.timeKnown,
+      medication: d.medication, answers: d.answers, sideEffects: d.sideEffects,
+      comment: cutComment(d.comment || "").trim() };
   }
 
   function resultBytes() { return C.encodeResult(resultObject()); }

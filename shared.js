@@ -2,7 +2,7 @@
      <script src="shared.js?v=3"></script>
    and started at the end of <body> with:
      <script>window.PedsShared && PedsShared.init();</script>
-   Bump ?v= on every page whenever this file changes (same rule as pets.js).
+   Bump ?v= on every page whenever this file changes.
    Only PedsShared is exposed, so page scripts keep their own helpers (like $). */
 (function () {
   "use strict";
@@ -60,15 +60,11 @@
 
   // PIN gates. Only SHA-256 hashes are stored here, so the PINs themselves aren't readable in
   // the page source. These are convenience gates, not security (the site is public).
-  // To change a PIN, replace its hash: SHA-256 of salt + PIN (clinician salt "cleanout-hub:",
-  // family salt "twin-log:"), then bump shared.js?v= on every page.
+  // To change a PIN, replace its hash: SHA-256 of salt + PIN (salt "cleanout-hub:"),
+  // then bump shared.js?v= on every page.
   const PIN_HASH = "e4dfbbc00eabfea05b32abab544a223787749f77442a0180ec384fe65847bdde";
-  const TWIN_HASH = "6de4fcecb8b268f0e67176ddae81f37ff8b371012c1a24bd9304d1271cbb3438";
-  // Easter egg: a second code (hashed with the clinician salt) opens the pet picker (pets.js) on any gate's form.
-  const PET_HASH = "6747081bf1c609a055b764f2db8acb47ca1a270da2771465845c66cc8d9e24e2";
   const GATES = {
     clinician: { salt: "cleanout-hub:", hash: PIN_HASH, key: "peds-tools-clinician" },
-    twin: { salt: "twin-log:", hash: TWIN_HASH, key: "peds-tools-twin" },
   };
 
   async function hash(text) {
@@ -79,8 +75,8 @@
   const gateOf = el => (el.dataset.gate || "clinician");
 
   // Forms: every form[data-gate], plus #pin-form (clinician). Gated elements: [data-pin-gated]
-  // ("" or "clinician", or "twin") show only when that gate is unlocked. Lock buttons: #lock-btn or
-  // [data-lock="clinician"|"twin"]. A page without a gate's form leaves that gate's elements alone.
+  // ("" or "clinician") show only when that gate is unlocked. Lock buttons: #lock-btn or
+  // [data-lock="clinician"]. A page without a gate's form leaves that gate's elements alone.
   // The GitHub link in the footer (.gh-link) follows only the clinician gate, on every page.
   function pinGate() {
     const showGh = on => document.querySelectorAll(".gh-link").forEach(e => { e.hidden = !on; });
@@ -107,12 +103,6 @@
         e.preventDefault();
         const input = f.querySelector("input[type=password]"), msg = f.querySelector(".pin-msg");
         const entry = input.value.trim();
-        if (await hash("cleanout-hub:" + entry) === PET_HASH) {
-          msg.textContent = "Meow! Pick a pet. It follows your mouse or finger.";
-          input.value = "";
-          if (window.PedsPets) window.PedsPets.showPicker(f.querySelector(".pin-row"));
-          return;
-        }
         if (await hash(gate.salt + entry) === gate.hash) {
           try { localStorage.setItem(gate.key, "1"); } catch (e2) {}
           msg.textContent = ""; input.value = ""; show(true);

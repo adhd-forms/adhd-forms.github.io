@@ -126,12 +126,13 @@
   // A rater's comment for the note (owner, 2026-10-24): accents folded first (é → e), then the same
   // toAscii as the rest of the note. When toAscii has to delete a character (emoji, other scripts), the
   // line says so, so a comment never shrinks or vanishes without notice. The comment is filled in last,
-  // so text in it that looks like a {placeholder} is never replaced.
+  // so text in it that looks like a {placeholder} is never replaced. Double quotes become single ones, so a
+  // comment can't close its own quotes and pass for the clinic's text.
   function commentLine(r, T) {
     const folded = r.comment.normalize("NFD").replace(/[̀-ͯ]/g, "");
     let lost = false;
     for (const ch of folded) if (ch > "\x7E" && toAscii(ch) === "") lost = true;
-    const text = toAscii(folded).replace(/\s+/g, " ").trim();
+    const text = toAscii(folded).replace(/"/g, "'").replace(/\s+/g, " ").trim();
     if (!text) return fill(T.commentUnreadable, { rater: r.label });
     return fill(T.comment, { rater: r.label, partial: lost ? T.commentPartial : "", comment: text });
   }

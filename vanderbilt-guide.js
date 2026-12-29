@@ -48,6 +48,9 @@
   const PACKET = [[-20, PARENT_HEAD], [18, TEACHER_HEAD]].map(([y, head]) => '<rect class="g-row" x="-18.5" y="' + (y - 15) + '" width="37" height="30" rx="3"/>' +
     at(-8, y + 1, head, " scale(.38)") + check(10, y + 1, 1)).join("");
 
+  // Between two ways to do the same thing: one or the other, not both.
+  const or = (x, y) => at(x, y, '<path class="g-or-line" d="M-32 0h64"/><rect class="g-ink" x="-15" y="-11" width="30" height="22" rx="11"/><text class="g-or" y="5">' + t("guideOr") + "</text>");
+
   const SLIDES = [
     // 1. The parent points a phone at the code on the handout.
     '<g transform="rotate(4 238 112)"><rect class="g-white" x="188" y="34" width="100" height="152" rx="3"/><path class="g-text" d="M204 52h68M204 156h68M204 168h46"/>' + code(238, 104, 1.9) + "</g>" +
@@ -58,17 +61,17 @@
     // 3. Two ways to the teacher: the printed code, or a link from the phone.
     '<rect class="g-white" x="112" y="22" width="52" height="62" rx="2"/>' + code(138, 48, 1) + '<path class="g-text" d="M121 75h34"/>' +
     arrow("M174 44q50 0 68 20", "M249 57l1 20-18-9z") + bubble(148, 124, -1) + arrow("M182 134h10", "M189 125l12 9-12 9z") +
-    parent(54, 96) + arm("M78 146q20-10 30-54", "s-red", 111, 84) + phone(108, 152, 0.5, "", 0) + arm("M34 158q26 40 66 16", "s-red", 105, 172) +
+    or(196, 87) + parent(54, 96) + arm("M78 146q20-10 30-54", "s-red", 111, 84) + phone(108, 152, 0.5, "", 0) + arm("M34 158q26 40 66 16", "s-red", 105, 172) +
     teacher(277, 96) + phone(225, 142, 0.82, FORM(2), 0) + arm("M261 150q0 40-20 28", "s-blue", 237, 174),
     // 4. The teacher's results come back as a link or a printed code: both forms are on the parent's phone.
     parent(48, 96) + phone(136, 112, 1.5, PACKET, 0) + arm("M70 150q0 40 24 24", "s-red", 97, 170) +
-    teacher(284, 100) + bubble(228, 48, 1) + arrow("M194 46h-4", "M192 37l-13 9 13 9z") +
+    or(217, 95) + teacher(284, 100) + bubble(228, 48, 1) + arrow("M194 46h-4", "M192 37l-13 9 13 9z") +
     '<rect class="g-white" x="205" y="118" width="46" height="58" rx="2"/><path class="g-text" d="M213 167h30"/>' + code(228, 142, 0.95) +
     arrow("M199 146h-6", "M194 137l-13 9 13 9z") + arm("M268 154q0 38-18 26", "s-blue", 247, 176),
     // 5. The doctor gets the code on the phone at the visit, or a link in a message.
     '<rect class="g-white" x="276" y="10" width="34" height="34" rx="4"/><path class="g-cross" d="M293 17v20M283 27h20"/>' +
     parent(58, 92) + doctor(268, 98) + bubble(136, 36, -1) + arrow("M172 34q48 0 64 22", "M243 49l1 20-18-9z") +
-    phone(146, 132, 1.1, code(0, -1, 1.05), 0) + arm("M84 150q14 30 32 10", "s-red", 117, 160) +
+    or(208, 92) + phone(146, 132, 1.1, code(0, -1, 1.05), 0) + arm("M84 150q14 30 32 10", "s-red", 117, 160) +
     arrow("M182 132h14", "M193 123l14 9-14 9z") + arm("M246 156q-14 20-24-4", "s-white", 221, 146)
   ];
 

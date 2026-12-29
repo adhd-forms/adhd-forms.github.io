@@ -123,13 +123,13 @@
     guideText1: "Scan the QR code on the handout with your phone.",
     guideText2: "Fill out the parent form on your phone. Tap Submit when you are done.",
     guideText3: "Give the teacher the code on the handout, or send them a link. They fill out the teacher form.",
-    guideText4: "The teacher sends the results link back to you. Open it on this phone to add it to your forms.",
-    guideText5: "Bring your phone to the visit. Show the doctor the QR code with your forms.",
+    guideText4: "The teacher sends the results to you as a link or a QR code. Open the link or scan the code with this phone.",
+    guideText5: "Show the doctor your QR code at the visit. Or tap Send to your doctor and paste the link in MyChart.",
     guideAlt1: "A parent points a phone camera at a QR code on a printed page.",
     guideAlt2: "A parent taps answers on a form that fills a phone screen.",
     guideAlt3: "A parent gives a teacher a printed QR code or a link in a message. The teacher fills out a form on a phone.",
-    guideAlt4: "A teacher sends a link to a parent. The parent's phone shows the parent form and the teacher form, both checked.",
-    guideAlt5: "In a clinic, a parent holds up a phone with a QR code for the doctor to see.",
+    guideAlt4: "A teacher sends results to a parent in two ways: a link in a message, or a printed QR code. The parent's phone shows the parent form and the teacher form, both checked.",
+    guideAlt5: "In a clinic, a parent shows a doctor a QR code on a phone. A second arrow shows a link sent to the doctor in a message.",
 
     footerQuestions: "Questions: NICHQ Vanderbilt Assessment Scales."
   };

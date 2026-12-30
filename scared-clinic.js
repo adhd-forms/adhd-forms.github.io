@@ -1,4 +1,4 @@
-/* SCARED results on the clinic page (clinic.html), behind the clinician PIN.
+/* SCARED results on the clinic page (clinic.html), behind the clinician PIN when it is on (shared.js).
    The clinic script sends every SCARED link, QR or typed code here (PedsScaredCodes.isScared).
    One visit at a time: a parent and a child result side by side, total and five subscales, no combined
    score, and a plain note for Epic. Nothing is stored: the results live in this tab only.

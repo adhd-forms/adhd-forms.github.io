@@ -1,4 +1,4 @@
-/* OS-CBS results on the clinic page (clinic.html), behind the clinician PIN.
+/* OS-CBS results on the clinic page (clinic.html), behind the clinician PIN when it is on (shared.js).
    The clinic script sends every OS-CBS link, QR or typed code here (PedsOscbsCodes.isOscbs).
    One visit at a time: a parent/caregiver and a teacher result side by side, total and five subscales
    (raw sum, range, workbook item mean), the safety-flag list, an item table and a plain note for Epic.

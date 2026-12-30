@@ -13,7 +13,7 @@
 <meta name="darkreader-lock">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<script src="shared.js?v=8"></script>
+<script src="shared.js?v=9"></script>
 <style>
   :root { --page: #F4F4F5; --panel: #FFFFFF; --heading: #18181B; --body: #52525B; --border: #E4E4E7; --band: #232323; --band-text: #FFFFFF; --band-muted: #A1A1AA;
     --radius: 4px; --serif: Georgia, "Times New Roman", serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -111,7 +111,7 @@
   <p>The website stores no visit data, so the first two are counted by hand.</p>
   <h3>Balance</h3>
   <ul>
-    <li>Staff burden from printing handouts, writing the visit code in the chart and entering the PIN.</li>
+    <li>Staff burden from printing handouts and writing the visit code in the chart.</li>
     <li>Families who needed paper, out of all families offered the website. The parent form is filled out on a phone and the forms are in English only, so families without a smartphone or with limited English could be left out.</li>
     <li>Suspected or reported changes to a teacher's result (see Known limits below).</li>
   </ul>
@@ -131,7 +131,7 @@
     <thead><tr><th scope="col">Page</th><th scope="col">Used by</th><th scope="col">Purpose</th></tr></thead>
     <tbody>
       <tr><th scope="row"><code>/</code></th><td>Parents and teachers</td><td>Parents fill out their form on a phone, and teachers use a phone or computer. Every question is required, and scores aren't shown.</td></tr>
-      <tr><th scope="row"><code>clinic.html</code></th><td>Physicians, behind a PIN</td><td>Prints handouts, takes in results, merges them by visit code, scores them and writes a note for Epic.</td></tr>
+      <tr><th scope="row"><code>clinic.html</code></th><td>Physicians, open to anyone with the address</td><td>Prints handouts, takes in results, merges them by visit code, scores them and writes a note for Epic.</td></tr>
     </tbody>
   </table></div>
 
@@ -178,8 +178,8 @@
     <li><strong>Offline use:</strong> a service worker tries the network first and falls back to a saved copy of the site's own files. It removes the part of an address after <code>#</code> before fetching or saving.</li>
   </ul>
 
-  <h3>Clinic PIN</h3>
-  <p>The PIN is a convenience gate, not security. It keeps the clinic tools out of families' way. The browser compares a salted SHA-256 hash of the entry with a hash in the public source, and a 4-digit PIN can be worked out from that hash. The unlock is saved in <code>localStorage</code>. The clinic page holds no results until someone adds them, so the PIN isn't what protects the data.</p>
+  <h3>Access to the clinic page</h3>
+  <p>The clinic page has no PIN or sign-in, so anyone can open it. It holds no results until someone adds them, and it shows only what that person has a link, QR code or typed code for. A parent who opens it with a result can see the scores. The source code still has an optional 4-digit PIN, which is turned off. It would only keep the clinic tools out of families' way, because it can be bypassed in the browser.</p>
 
   <h3>Known limits</h3>
   <ul>

@@ -14,7 +14,7 @@ Only the version now live at https://adhd-forms.github.io/, which is the `main` 
 
 These come from having no server, and are described on [`qi.html`](https://adhd-forms.github.io/qi.html):
 
-- The clinic PIN is a convenience gate. Its hash is public and it can be bypassed in the browser.
+- The clinic page has no PIN or sign-in. Anyone can open it, and it shows only the results that person adds.
 - Links, QR codes and backup codes are encoded, not encrypted. Anyone who holds one can read it.
 - Nothing proves who filled out a form.
 - GitHub Pages can't send custom response headers, so the Content Security Policy is a `<meta>` tag and a script stands in for `frame-ancestors`, which is weaker than the header.

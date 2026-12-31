@@ -20,7 +20,7 @@
 <!-- Own home-screen app (opens straight on this page) -->
 <link rel="manifest" href="clinic.webmanifest">
 <meta name="apple-mobile-web-app-title" content="ADHD Clinic">
-<script src="shared.js?v=8"></script>
+<script src="shared.js?v=9"></script>
 <style>
   /* Same tokens as index.html. System fonts only (no web fonts on this site). */
   :root {
@@ -126,12 +126,38 @@
   .flagbox ul { margin: 4px 0 0; padding-left: 20px; }
   .legend { font-size: calc(13px * var(--ts, 1)); margin: 0 0 6px; font-family: var(--small-font); font-weight: 500; }
   #scan-video { display: block; width: 100%; max-width: 420px; margin-top: 12px; border-radius: var(--radius); background: #000; }
+  /* How it works, top left, clear of the settings button. Same look as the parents' guide on index.html. */
+  .top-left { position: absolute; top: 10px; left: 16px; right: 64px; }
+  .guide-btn { min-height: 44px; padding: 6px 12px; font: inherit; font-size: min(calc(16px * var(--tb, 1)), 5.6vw); font-weight: 500; line-height: 1.2; white-space: nowrap;
+    color: var(--band-text); background: transparent; border: 1px solid var(--band-muted); border-radius: var(--radius); cursor: pointer; }
+  .guide-btn:focus-visible { outline-color: var(--band-text); }
+
+  /* How it works: five slides (clinic-guide.js). All slides share one grid cell, so the buttons stay in place. */
+  #guide { width: min(100% - 24px, 440px); max-width: none; max-height: calc(100% - 24px); padding: 12px 16px 16px; border: 1px solid var(--edge); border-radius: var(--radius);
+    background: var(--panel); color: var(--heading); touch-action: pan-y pinch-zoom; }
+  #guide[open] { display: flex; flex-direction: column; }
+  #guide:not([open]) { display: none; }
+  #guide::backdrop { background: rgba(0, 0, 0, .6); }
+  .guide-open { overflow: hidden; }
+  .guide-head, .guide-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: none; }
+  .guide-head h2 { margin: 0; font-size: min(calc(1.5rem * var(--tb, 1)), 8vw); } .guide-head h2:focus { outline: none; }
+  .guide-head .btn { min-height: 44px; padding: 6px 12px; }
+  .guide-foot .btn { min-width: 84px; padding: 10px 8px; font-size: min(calc(16px * var(--tb, 1)), 6.5vw); }
+  #guide-count { margin: 0; font-family: var(--small-font); font-weight: 500; font-size: calc(14px * var(--tb, 1)); white-space: nowrap; }
+  #guide-slides { display: grid; grid-template-columns: minmax(0, 1fr); margin: 12px 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  .guide-slide { grid-area: 1 / 1; visibility: hidden; }
+  .guide-slide.on { visibility: visible; }
+  .guide-slide p { margin: 14px 0 0; font-size: calc(1.25rem * var(--tb, 1)); line-height: 1.4; }
+  /* The drawings keep one set of colours on a light card in both themes. */
+  .guide-slide svg { display: block; width: 100%; height: auto; background: #EDEDEF; border: 1px solid var(--border); border-radius: var(--radius); forced-color-adjust: none; }
+  .guide-slide svg * { stroke-linecap: round; stroke-linejoin: round; }
+  .guide-slide svg text { font-family: var(--mono); font-weight: 700; }
   @media print {
     :root, :root[data-theme="dark"], :root[data-theme="light"], :root:not([data-theme="light"]) {
       --page:#FFF; --panel:#FFF; --soft:#FFF; --subtle:#EEE; --heading:#000; --body:#222; --border:#999; --band:#FFF; --band-text:#000; --band-muted:#333;
       --brand:#000; --brand-text:#FFF; --hi-bg:#EEE; --hi-text:#000; --edge:#999; --nav:#FFF; --track:#EEE;
     }
-    .theme-toggle, .home, #pin-form, .noprint { display: none !important; }
+    .theme-toggle, .home, #pin-form, #guide, .noprint { display: none !important; }
     /* "Print handouts": only the handouts, one per page */
     body.print-handouts header, body.print-handouts main, body.print-handouts footer { display: none !important; }
     body.print-handouts #handouts { display: block; }
@@ -172,6 +198,7 @@
 <body>
 <header class="band">
   <div class="band-inner">
+    <div class="top-left noprint"><button type="button" class="guide-btn" id="guide-btn" aria-haspopup="dialog">How it works</button></div>
     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark mode"></button>
     <h1>ADHD Forms: Clinic</h1>
     <p class="by">Clinician reference</p>
@@ -179,8 +206,9 @@
 </header>
 
 <main class="wrap">
-  <!-- PIN gate (same PIN and unlock as the hub). Not real security: the page is public. -->
-  <form class="card" id="pin-form" autocomplete="off">
+  <!-- PIN gate, turned off (owner, 2026-12-30): CLINIC_PIN_ON in shared.js brings back this form and the Lock button.
+       Not real security: the page is public. -->
+  <form class="card" id="pin-form" autocomplete="off" hidden>
     <label for="pin">Enter the clinician PIN</label>
     <div class="pin-row">
       <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" aria-describedby="pin-msg">
@@ -189,7 +217,7 @@
     <p class="pin-msg" id="pin-msg" role="alert"></p>
   </form>
 
-  <div id="tool" data-pin-gated hidden>
+  <div id="tool" data-pin-gated>
     <!-- Time to score (owner, 2026-11-19): started and stopped by hand; vanderbilt-clinic.js runs it -->
     <div class="timer-row noprint">
       <p class="timer" id="timer" role="timer">Time to score: 0:00</p>
@@ -299,7 +327,7 @@
 
     <div class="btns noprint">
       <button type="button" class="btn secondary" id="clear">Clear from this device</button>
-      <button type="button" class="btn secondary" id="lock-btn">Lock clinician section</button>
+      <button type="button" class="btn secondary" id="lock-btn" hidden>Lock clinician section</button>
     </div>
   </div>
   <!-- Links to the other form pages (owner, 2026-11-19) -->
@@ -315,9 +343,23 @@
     <p>Questions and scoring: NICHQ Vanderbilt Assessment Scales, Copyright ©2002 American Academy of Pediatrics and National Initiative for Children’s Healthcare Quality. Adapted from the Vanderbilt Rating Scales developed by Mark L. Wolraich, MD. Side effects adapted from the Pittsburgh side effects scale, developed by William E. Pelham, Jr, PhD. These scales should not be used alone to make a diagnosis.</p>
     <p id="scared-attr" hidden></p>
     <p id="oscbs-attr" hidden></p>
-    <p class="sprite-credit"><a href="credits.html">Credits</a><span class="gh-link" hidden> · <a href="https://github.com/adhd-forms/adhd-forms.github.io">Source code on GitHub</a></span></p>
+    <p class="sprite-credit"><a href="credits.html">Credits</a><span class="gh-link"> · <a href="https://github.com/adhd-forms/adhd-forms.github.io">Source code on GitHub</a></span></p>
   </div>
 </footer>
+
+<!-- How it works, for clinicians: clinic-guide.js fills in the slides. It opens only from its button. -->
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="guide-head">
+    <h2 id="guide-title" tabindex="-1">How it works</h2>
+    <button type="button" class="btn secondary" id="guide-close">Close</button>
+  </div>
+  <div id="guide-slides" aria-live="polite"></div>
+  <div class="guide-foot">
+    <button type="button" class="btn secondary" id="guide-back">Back</button>
+    <p id="guide-count"></p>
+    <button type="button" class="btn" id="guide-next">Next</button>
+  </div>
+</dialog>
 
 <script src="vanderbilt-forms.js?v=3"></script>
 <script src="vanderbilt-score.js?v=2"></script>
@@ -334,13 +376,14 @@
 <script src="scared-codes.js?v=2"></script>
 <script src="scared-note-template.js?v=2"></script>
 <script src="scared-report.js?v=2"></script>
-<script src="scared-clinic.js?v=3"></script>
+<script src="scared-clinic.js?v=4"></script>
 <script src="oscbs-forms.js?v=1"></script>
 <script src="oscbs-score.js?v=1"></script>
 <script src="oscbs-codes.js?v=2"></script>
 <script src="oscbs-note-template.js?v=1"></script>
 <script src="oscbs-report.js?v=1"></script>
-<script src="oscbs-clinic.js?v=1"></script>
-<script src="vanderbilt-clinic.js?v=19"></script>
+<script src="oscbs-clinic.js?v=2"></script>
+<script src="clinic-guide.js?v=1"></script>
+<script src="vanderbilt-clinic.js?v=20"></script>
 </body>
 </html>

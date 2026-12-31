@@ -67,6 +67,12 @@
 @media print { :root { --tb: 1 !important; --ts: 1 !important; } .top-tools, .settings-panel, .home { display: none !important; } }`;
   document.head.append(css);
 
+  // The clinic page's PIN is turned off (owner, 2026-12-30). To turn it back on: set this to true, put
+  // `hidden` back on #tool in clinic.html (so the tools don't show while the page loads), bump
+  // shared.js?v= on every page and in sw.js (PRECACHE and CACHE), and change what README.md, SECURITY.md and
+  // qi.html say about the PIN. The form, the Lock button and the PIN itself are all still in place.
+  const CLINIC_PIN_ON = false;
+
   // PIN gates. Only SHA-256 hashes are stored here, so the PINs themselves aren't readable in
   // the page source. These are convenience gates, not security (the site is public).
   // To change a PIN, replace its hash: SHA-256 of salt + PIN (salt "cleanout-hub:"),
@@ -90,6 +96,10 @@
   function pinGate() {
     const showGh = on => document.querySelectorAll(".gh-link").forEach(e => { e.hidden = !on; });
     showGh(isUnlocked(GATES.clinician.key));
+    if (!CLINIC_PIN_ON) { // the page's HTML already shows the tools and hides the form and the Lock button
+      if (document.getElementById("pin-form")) showGh(true);
+      return;
+    }
     const forms = new Set(document.querySelectorAll("form[data-gate]"));
     const legacy = document.getElementById("pin-form");
     if (legacy) forms.add(legacy);
@@ -121,6 +131,7 @@
       }));
       const locks = [...document.querySelectorAll(`[data-lock="${name}"]`)];
       if (name === "clinician") { const l = document.getElementById("lock-btn"); if (l) locks.push(l); }
+      locks.forEach(l => { l.hidden = false; });
       locks.forEach(l => l.addEventListener("click", () => { try { localStorage.removeItem(gate.key); } catch (e) {} show(false); }));
     });
   }

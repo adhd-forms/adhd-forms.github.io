@@ -1,4 +1,4 @@
-/* Pediatric Tools: the Vanderbilt clinic page (vanderbilt-clinic.html), behind the clinician PIN.
+/* Pediatric Tools: the Vanderbilt clinic page (vanderbilt-clinic.html), behind the clinician PIN when it is on (shared.js).
    Add results by link or typed code (merged by visit code), see the report, copy a plain note for
    Epic. Nothing is stored: the packet lives in this tab only, so a reload clears it.
    The report and note wording come from vanderbilt-report.js and vanderbilt-note-template.js.
